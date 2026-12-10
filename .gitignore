@@ -1,0 +1,22 @@
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# 打包构建产物
+build/
+dist/
+*.spec
+
+# 本地运行时生成的临时脚本目录（默认不纳入源码仓库）
+scripts/
+*.tmp
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

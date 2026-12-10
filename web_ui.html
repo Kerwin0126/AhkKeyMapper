@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>快捷键映射中心</title>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<style>
+  :root {
+    --bg-app: #f3f5f9;
+    --bg-sidebar: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-surface-2: #f8fafc;
+    --bg-hover: #f1f5f9;
+    --bg-active: #eef2ff;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text-main: #0f172a;
+    --text-sub: #475569;
+    --text-muted: #94a3b8;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: rgba(79, 70, 229, 0.1);
+    --success: #10b981;
+    --success-soft: rgba(16, 185, 129, 0.12);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.1);
+    --warning: #f59e0b;
+    --keycap-bg: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    --keycap-border: #cbd5e1;
+    --keycap-shadow: 0 2px 0 #cbd5e1, 0 3px 6px rgba(15, 23, 42, 0.06);
+    --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+    --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.22);
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  [data-theme="dark"] {
+    --bg-app: #0b1120;
+    --bg-sidebar: #111827;
+    --bg-surface: #1e293b;
+    --bg-surface-2: #151f32;
+    --bg-hover: #273549;
+    --bg-active: rgba(99, 102, 241, 0.18);
+    --border: #293548;
+    --border-strong: #3b4b63;
+    --text-main: #f1f5f9;
+    --text-sub: #cbd5e1;
+    --text-muted: #64748b;
+    --primary: #6366f1;
+    --primary-hover: #818cf8;
+    --primary-soft: rgba(99, 102, 241, 0.18);
+    --success: #10b981;
+    --success-soft: rgba(16, 185, 129, 0.16);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.15);
+    --keycap-bg: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+    --keycap-border: #475569;
+    --keycap-shadow: 0 2px 0 #0f172a, 0 3px 8px rgba(0, 0, 0, 0.35);
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-modal: 0 25px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    font-family: "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    font-size: 14px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  /* 滚动条美化 */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+  /* ==================== 左侧导航边栏 ==================== */
+  .sidebar {
+    width: 285px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 14px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 18px;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.32);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .status-banner {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+  }
+
+  .status-banner.running {
+    background: var(--success-soft);
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--text-muted);
+  }
+
+  .status-banner.running .status-dot {
+    background: var(--success);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); }
+    50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.08); }
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin: 18px 8px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .profile-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 2px;
+  }
+
+  .profile-card {
+    padding: 11px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .profile-card:hover {
+    background: var(--bg-hover);
+  }
+
+  .profile-card.active {
+    background: var(--bg-active);
+    border-color: rgba(79, 70, 229, 0.32);
+  }
+
+  .profile-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .profile-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .profile-name {
+    font-weight: 600;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .profile-meta {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sidebar-footer {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .footer-switches {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 6px 6px 2px;
+    font-size: 12.5px;
+    color: var(--text-sub);
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ==================== 丝滑拨动开关 ==================== */
+  .toggle {
+    position: relative;
+    width: 38px;
+    height: 21px;
+    background: var(--border-strong);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .toggle.on {
+    background: var(--primary);
+  }
+
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: 2.5px;
+    left: 2.5px;
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  .toggle.on::after {
+    transform: translateX(17px);
+  }
+
+  /* ==================== 右侧主内容区 ==================== */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .topbar {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* 按钮样式体系 */
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+
+  .btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+    color: #fff;
+    border: none;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+    transform: translateY(-1px);
+  }
+
+  .btn-danger-soft {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: transparent;
+  }
+
+  .btn-danger-soft:hover {
+    background: rgba(239, 68, 68, 0.18);
+  }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .btn-icon {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 8px;
+  }
+
+  .workspace {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 26px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* 方案配置头卡 */
+  .profile-header-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ph-row1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .ph-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .input-clean {
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border 0.16s;
+  }
+
+  .input-clean:focus {
+    border-color: var(--primary);
+  }
+
+  .input-title {
+    font-size: 16px;
+    font-weight: 700;
+    width: 240px;
+  }
+
+  /* 分段控制器 */
+  .segmented {
+    display: inline-flex;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    padding: 6px 13px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  .seg-btn.active {
+    background: var(--bg-surface);
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .ph-row2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Zotero 快捷标注芯片栏 */
+  .preset-strip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .preset-strip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .preset-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .chip:hover {
+    border-color: var(--primary);
+    background: var(--bg-active);
+    transform: translateY(-1px);
+  }
+
+  .chip-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  /* 映射规则列表区 */
+  .rules-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+  }
+
+  .rules-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rule-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.16s ease;
+  }
+
+  .rule-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-1px);
+  }
+
+  .rule-card.disabled {
+    opacity: 0.56;
+  }
+
+  .rule-flow {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    cursor: pointer;
+  }
+
+  .keycap-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* 拟物立体键帽 */
+  .keycap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 30px;
+    padding: 0 10px;
+    background: var(--keycap-bg);
+    border: 1px solid var(--keycap-border);
+    border-radius: 7px;
+    box-shadow: var(--keycap-shadow);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: 0.2px;
+  }
+
+  .plus-sign {
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .mode-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .mode-badge.double {
+    background: rgba(168, 85, 247, 0.14);
+    color: #9333ea;
+  }
+
+  [data-theme="dark"] .mode-badge.double {
+    color: #c084fc;
+  }
+
+  .mode-badge.hold {
+    background: rgba(245, 158, 11, 0.15);
+    color: #d97706;
+  }
+
+  .flow-arrow {
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 16px;
+    padding: 0 4px;
+  }
+
+  .rule-title-tag {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-sub);
+    background: var(--bg-surface-2);
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .rule-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .empty-box {
+    background: var(--bg-surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 42px 20px;
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  /* ==================== 现代化模态弹窗 ==================== */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+
+  .modal-mask.show {
+    display: flex;
+    animation: fadeIn 0.15s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    width: 640px;
+    max-width: 100%;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-modal);
+    overflow: hidden;
+  }
+
+  .modal-head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-head h3 {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .modal-body {
+    padding: 18px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .modal-foot {
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    background: var(--bg-surface-2);
+  }
+
+  .step-card {
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .step-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* 发光录制盒子 */
+  .capture-zone {
+    border: 2px dashed var(--border-strong);
+    background: var(--bg-surface);
+    border-radius: 11px;
+    padding: 13px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .capture-zone:hover {
+    border-color: var(--primary);
+    background: var(--bg-active);
+  }
+
+  .capture-zone.recording {
+    border: 2px solid #ef4444;
+    background: rgba(239, 68, 68, 0.08);
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15);
+  }
+
+  .capture-hint {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    font-weight: 600;
+  }
+
+  .capture-zone.recording .capture-hint {
+    color: #ef4444;
+    font-weight: 700;
+  }
+
+  .mod-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .mod-pill {
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text-sub);
+    transition: all 0.14s;
+  }
+
+  .mod-pill.selected {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  select.select-clean {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    flex: 1;
+  }
+
+  /* 进程选择列表 */
+  .app-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .app-item:hover {
+    background: var(--bg-active);
+  }
+
+  .code-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    padding: 14px;
+    border-radius: 10px;
+    overflow: auto;
+    max-height: 55vh;
+    white-space: pre;
+    user-select: text;
+  }
+
+  /* 顶部轻提示 Toast */
+  .toast-wrap {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: slideDown 0.22s ease;
+  }
+
+  .toast.ok { background: #059669; }
+  .toast.err { background: #dc2626; }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== 左侧边栏 ==================== -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">键</div>
+    <div>
+      <div class="brand-title">快捷键映射中心</div>
+      <div class="brand-sub">可视化按键与鼠标重映射</div>
+    </div>
+  </div>
+
+  <div id="statusBanner" class="status-banner">
+    <div class="status-left">
+      <span class="status-dot"></span>
+      <span id="statusText">检测运行状态...</span>
+    </div>
+    <span id="statusSub" style="font-size:11.5px;color:var(--text-muted);">未启动</span>
+  </div>
+
+  <div class="section-label">
+    <span>软件映射方案</span>
+    <button class="btn btn-sm" onclick="createNewProfile()">＋ 新建方案</button>
+  </div>
+
+  <div id="profileList" class="profile-list"></div>
+
+  <div class="sidebar-footer">
+    <div class="footer-switches">
+      <div class="switch-row">
+        <span title="按下 Ctrl + Alt + F12 可随时暂停或恢复所有快捷键映射">紧急暂停热键 (Ctrl+Alt+F12)</span>
+        <div id="swSuspend" class="toggle on" onclick="toggleSuspendHotkey()"></div>
+      </div>
+      <div class="switch-row">
+        <span title="开机后自动在后台运行映射脚本，无需打开本窗口">开机自动生效映射</span>
+        <div id="swAutostart" class="toggle" onclick="toggleAutostart()"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button class="btn btn-sm" style="flex:1;" onclick="openScriptFolder()">📂 脚本目录</button>
+      <button class="btn btn-sm" style="flex:1;" onclick="showCodeModal()">📜 查看脚本</button>
+      <button class="btn btn-sm" onclick="toggleTheme()" id="btnTheme" title="切换深色/浅色外观">🌙</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ==================== 右侧主工作区 ==================== -->
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div style="font-size:15px;font-weight:700;" id="topTitle">加载中...</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">修改规则后点击右侧「立即应用生效」即可无缝热更新</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-danger-soft" onclick="stopMapping()">⏹ 停止映射</button>
+      <button class="btn btn-primary" onclick="applyMapping()">🚀 立即应用生效</button>
+    </div>
+  </header>
+
+  <section class="workspace" id="workspace"></section>
+</main>
+
+<!-- ==================== 规则编辑弹窗 ==================== -->
+<div id="ruleModalMask" class="modal-mask">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="ruleModalTitle">配置快捷键映射</h3>
+      <button class="btn btn-sm" onclick="closeRuleModal()">关闭</button>
+    </div>
+    <div class="modal-body">
+      <!-- 第一步：触发键 -->
+      <div class="step-card">
+        <div class="step-title">
+          <span>第一步：你想按下什么键或鼠标动作？</span>
+          <div style="display:flex;gap:5px;">
+            <button class="btn btn-sm" onclick="quickSetSource('NumpadDotOrDel','single')">小键盘 . / Del</button>
+            <button class="btn btn-sm" onclick="quickSetSource('RButton','double')">双击鼠标右键</button>
+            <button class="btn btn-sm" onclick="quickSetSource('MButton','single')">鼠标中键</button>
+            <button class="btn btn-sm" onclick="quickSetSource('XButton1','single')">后退侧键</button>
+          </div>
+        </div>
+
+        <div id="srcCaptureZone" class="capture-zone" tabindex="0" onclick="startCapture('source', event)">
+          <div id="srcCaptureDisplay" class="keycap-group"></div>
+          <div id="srcCaptureHint" class="capture-hint">🎙️ 点击此处开始录制键盘按键，或在此框内点击鼠标右键 / 中键 / 侧键 / 滚轮</div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--text-muted);">修饰键:</span>
+          <div class="mod-pills" id="srcModPills"></div>
+          <select id="srcKeySelect" class="select-clean" onchange="onManualSelectChanged('source')"></select>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:4px;border-top:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:12.5px;font-weight:600;">触发方式:</span>
+            <div class="segmented" id="trigModeSeg">
+              <button class="seg-btn active" data-mode="single" onclick="setTriggerMode('single')">单按 / 单击</button>
+              <button class="seg-btn" data-mode="double" onclick="setTriggerMode('double')">双击触发</button>
+              <button class="seg-btn" data-mode="hold" onclick="setTriggerMode('hold')">长按触发</button>
+            </div>
+          </div>
+
+          <div id="intervalBox" style="display:none;align-items:center;gap:6px;">
+            <span id="intervalLabel" style="font-size:12px;color:var(--text-sub);">双击间隔:</span>
+            <input id="intervalInput" type="number" class="input-clean" style="width:82px;padding:4px 8px;" min="80" max="2000" step="20" value="230" />
+            <span style="font-size:12px;color:var(--text-muted);">毫秒</span>
+          </div>
+        </div>
+
+        <div id="suppressBox" style="display:none;align-items:center;justify-content:space-between;background:var(--bg-surface);padding:8px 12px;border-radius:9px;border:1px solid var(--border);">
+          <span style="font-size:12.5px;color:var(--text-sub);">拦截原单次点击（鼠标右键双击强烈建议开启，防止弹出右键菜单）</span>
+          <div id="swSuppress" class="toggle on" onclick="toggleSuppressSwitch()"></div>
+        </div>
+      </div>
+
+      <!-- 第二步：目标快捷键 -->
+      <div class="step-card">
+        <div class="step-title">
+          <span>第二步：映射为哪个目标快捷键？</span>
+          <select id="presetSelect" class="select-clean" style="max-width:260px;padding:4px 8px;font-size:12px;" onchange="applyPresetFromDropdown()">
+            <option value="-1">⚡ 一键填入常用 / Zotero 动作...</option>
+          </select>
+        </div>
+
+        <div id="tgtCaptureZone" class="capture-zone" tabindex="0" onclick="startCapture('target', event)">
+          <div id="tgtCaptureDisplay" class="keycap-group"></div>
+          <div id="tgtCaptureHint" class="capture-hint">🎙️ 点击此处按下目标组合键（例如 Alt + 5），或在下方手动勾选</div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--text-muted);">修饰键:</span>
+          <div class="mod-pills" id="tgtModPills"></div>
+          <select id="tgtKeySelect" class="select-clean" onchange="onManualSelectChanged('target')"></select>
+        </div>
+      </div>
+
+      <!-- 第三步：备注名 -->
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:13px;font-weight:600;white-space:nowrap;">功能备注名称:</span>
+        <input id="ruleNameInput" class="input-clean" style="flex:1;" placeholder="可留空自动生成，例如：画方框 / 选择区域" />
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeRuleModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveRuleFromModal()">保存此条规则</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 选择运行中软件弹窗 ==================== -->
+<div id="appModalMask" class="modal-mask">
+  <div class="modal" style="width:520px;">
+    <div class="modal-head">
+      <h3>选择目标软件程序</h3>
+      <button class="btn btn-sm" onclick="closeAppModal()">关闭</button>
+    </div>
+    <div class="modal-body" style="gap:10px;">
+      <div style="display:flex;gap:8px;">
+        <input id="appSearchInput" class="input-clean" style="flex:1;" placeholder="搜索软件名称（如 zotero、chrome、word）..." oninput="renderAppList()" />
+        <button class="btn" onclick="browseLocalExe()">浏览本地程序...</button>
+      </div>
+      <div id="appListBox" style="border:1px solid var(--border);border-radius:10px;max-height:330px;overflow-y:auto;background:var(--bg-surface-2);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 查看底层脚本弹窗 ==================== -->
+<div id="codeModalMask" class="modal-mask">
+  <div class="modal" style="width:680px;">
+    <div class="modal-head">
+      <h3 id="codeModalTitle">自动生成的 AutoHotkey v2 脚本</h3>
+      <button class="btn btn-sm" onclick="closeCodeModal()">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div id="codePreviewBox" class="code-box"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="exportCurrentProfile()">导出当前方案独立脚本...</button>
+      <button class="btn btn-primary" onclick="copyScriptCode()">复制全部代码</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 纯中文确认弹窗 ==================== -->
+<div id="confirmModalMask" class="modal-mask">
+  <div class="modal" style="width:420px;">
+    <div class="modal-head">
+      <h3 id="confirmTitle">操作确认</h3>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="line-height:1.6;color:var(--text-sub);"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="resolveConfirm(false)">取消</button>
+      <button class="btn btn-primary" onclick="resolveConfirm(true)">确定</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastWrap" class="toast-wrap"></div>
+
+<script>
+  let backend = null;
+  let state = null;
+  let selectedProfileIdx = 0;
+  let runningApps = [];
+  let confirmCallback = null;
+
+  // 规则弹窗临时编辑态
+  let editingRuleIdx = -1;
+  let activeCaptureTarget = null; // 'source' | 'target' | null
+  let draftRule = null;
+
+  const AVATAR_COLORS = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6"];
+  const ALL_MODS = ["Ctrl", "Alt", "Shift", "Win"];
+
+  // 硬件扫描码 KeyboardEvent.code -> AHK 键名映射（无视数字锁与输入法干扰）
+  const CODE_TO_AHK = {
+    NumpadDecimal: { src: "NumpadDotOrDel", tgt: "NumpadDot" },
+    Numpad0: { src: "Numpad0OrIns", tgt: "Numpad0" },
+    Numpad1: { src: "Numpad1", tgt: "Numpad1" },
+    Numpad2: { src: "Numpad2", tgt: "Numpad2" },
+    Numpad3: { src: "Numpad3", tgt: "Numpad3" },
+    Numpad4: { src: "Numpad4", tgt: "Numpad4" },
+    Numpad5: { src: "Numpad5", tgt: "Numpad5" },
+    Numpad6: { src: "Numpad6", tgt: "Numpad6" },
+    Numpad7: { src: "Numpad7", tgt: "Numpad7" },
+    Numpad8: { src: "Numpad8", tgt: "Numpad8" },
+    Numpad9: { src: "Numpad9", tgt: "Numpad9" },
+    NumpadAdd: { src: "NumpadAdd", tgt: "NumpadAdd" },
+    NumpadSubtract: { src: "NumpadSub", tgt: "NumpadSub" },
+    NumpadMultiply: { src: "NumpadMult", tgt: "NumpadMult" },
+    NumpadDivide: { src: "NumpadDiv", tgt: "NumpadDiv" },
+    NumpadEnter: { src: "NumpadEnter", tgt: "NumpadEnter" },
+    Escape: { src: "Esc", tgt: "Esc" },
+    Tab: { src: "Tab", tgt: "Tab" },
+    CapsLock: { src: "CapsLock", tgt: "CapsLock" },
+    Space: { src: "Space", tgt: "Space" },
+    Enter: { src: "Enter", tgt: "Enter" },
+    Backspace: { src: "Backspace", tgt: "Backspace" },
+    Delete: { src: "Delete", tgt: "Delete" },
+    Insert: { src: "Insert", tgt: "Insert" },
+    Home: { src: "Home", tgt: "Home" },
+    End: { src: "End", tgt: "End" },
+    PageUp: { src: "PgUp", tgt: "PgUp" },
+    PageDown: { src: "PgDn", tgt: "PgDn" },
+    ArrowUp: { src: "Up", tgt: "Up" },
+    ArrowDown: { src: "Down", tgt: "Down" },
+    ArrowLeft: { src: "Left", tgt: "Left" },
+    ArrowRight: { src: "Right", tgt: "Right" },
+    Backquote: { src: "`", tgt: "`" },
+    Minus: { src: "-", tgt: "-" },
+    Equal: { src: "=", tgt: "=" },
+    BracketLeft: { src: "[", tgt: "[" },
+    BracketRight: { src: "]", tgt: "]" },
+    Backslash: { src: "\\", tgt: "\\" },
+    Semicolon: { src: ";", tgt: ";" },
+    Quote: { src: "'", tgt: "'" },
+    Comma: { src: ",", tgt: "," },
+    Period: { src: ".", tgt: "." },
+    Slash: { src: "/", tgt: "/" },
+  };
+
+  for (let i = 0; i <= 9; i++) CODE_TO_AHK["Digit" + i] = { src: String(i), tgt: String(i) };
+  for (let c = 65; c <= 90; c++) {
+    const ch = String.fromCharCode(c);
+    CODE_TO_AHK["Key" + ch] = { src: ch.toLowerCase(), tgt: ch.toLowerCase() };
+  }
+  for (let f = 1; f <= 24; f++) CODE_TO_AHK["F" + f] = { src: "F" + f, tgt: "F" + f };
+
+  // 屏蔽默认右键菜单与侧键前进后退
+  window.addEventListener("contextmenu", (e) => e.preventDefault());
+  window.addEventListener("mouseup", (e) => {
+    if (e.button === 3 || e.button === 4) e.preventDefault();
+  });
+
+  // 连接 Python 后端
+  new QWebChannel(qt.webChannelTransport, (channel) => {
+    backend = channel.objects.backend;
+    backend.getInitialPayload((jsonStr) => {
+      state = JSON.parse(jsonStr);
+      populateSelectOptions();
+      renderAll();
+      setInterval(pollStatus, 2500);
+    });
+  });
+
+  function pollStatus() {
+    if (!backend) return;
+    backend.getRunningStatus((jsonStr) => {
+      const st = JSON.parse(jsonStr);
+      state.running = st.running;
+      state.autostart = st.autostart;
+      renderStatusBanner();
+    });
+  }
+
+  function showToast(msg, type = "ok") {
+    const wrap = document.getElementById("toastWrap");
+    const el = document.createElement("div");
+    el.className = "toast " + type;
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 2800);
+  }
+
+  function askConfirm(title, message, cb) {
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmMessage").textContent = message;
+    confirmCallback = cb;
+    document.getElementById("confirmModalMask").classList.add("show");
+  }
+
+  function resolveConfirm(ok) {
+    document.getElementById("confirmModalMask").classList.remove("show");
+    if (confirmCallback) confirmCallback(ok);
+    confirmCallback = null;
+  }
+
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    document.getElementById("btnTheme").textContent = next === "dark" ? "☀️" : "🌙";
+  }
+
+  // ==================== 界面渲染 ====================
+  function renderAll() {
+    if (!state) return;
+    if (selectedProfileIdx >= state.config.profiles.length) {
+      selectedProfileIdx = Math.max(0, state.config.profiles.length - 1);
+    }
+    renderStatusBanner();
+    renderSidebar();
+    renderWorkspace();
+  }
+
+  function renderStatusBanner() {
+    const banner = document.getElementById("statusBanner");
+    const txt = document.getElementById("statusText");
+    const sub = document.getElementById("statusSub");
+    if (state.running) {
+      banner.classList.add("running");
+      txt.textContent = "快捷键映射运行中";
+      sub.textContent = "实时生效";
+    } else {
+      banner.classList.remove("running");
+      txt.textContent = "映射尚未启动";
+      sub.textContent = "待启动";
+    }
+    document.getElementById("swSuspend").classList.toggle("on", !!state.config.emergency_suspend_hotkey);
+    document.getElementById("swAutostart").classList.toggle("on", !!state.autostart);
+  }
+
+  function renderSidebar() {
+    const box = document.getElementById("profileList");
+    box.innerHTML = "";
+    state.config.profiles.forEach((p, idx) => {
+      const card = document.createElement("div");
+      card.className = "profile-card" + (idx === selectedProfileIdx ? " active" : "");
+      card.onclick = () => {
+        selectedProfileIdx = idx;
+        renderAll();
+      };
+
+      const color = AVATAR_COLORS[idx % AVATAR_COLORS.length];
+      const firstChar = (p.name || "软").trim().charAt(0).toUpperCase();
+      const enabledCount = p.rules.filter((r) => r.enabled).length;
+      const scopeTxt = p.scope_type === "global" ? "全局生效" : (p.exe_names || "未绑定程序");
+
+      card.innerHTML = `
+        <div class="profile-avatar" style="background:${color}">${escapeHtml(firstChar)}</div>
+        <div class="profile-info">
+          <div class="profile-name">${escapeHtml(p.name)}</div>
+          <div class="profile-meta">${escapeHtml(scopeTxt)} · ${enabledCount} 条启用</div>
+        </div>
+        <div class="toggle ${p.enabled ? "on" : ""}" onclick="toggleProfileEnabled(${idx}, event)"></div>
+      `;
+      box.appendChild(card);
+    });
+  }
+
+  function renderKeycapsHtml(mods, key) {
+    if (!key) return `<span style="color:var(--text-muted);font-size:12.5px;">未设置按键</span>`;
+    const parts = [...(mods || []), state.keycaps[key] || state.labels[key] || key];
+    return parts
+      .map((p) => `<span class="keycap">${escapeHtml(p)}</span>`)
+      .join(`<span class="plus-sign">+</span>`);
+  }
+
+  function renderWorkspace() {
+    const ws = document.getElementById("workspace");
+    const prof = state.config.profiles[selectedProfileIdx];
+    if (!prof) {
+      document.getElementById("topTitle").textContent = "暂无映射方案";
+      ws.innerHTML = `<div class="empty-box">点击左侧「＋ 新建方案」开始为你的软件定制快捷键</div>`;
+      return;
+    }
+
+    document.getElementById("topTitle").textContent = `${prof.name} — 映射规则管理`;
+
+    const isExe = prof.scope_type !== "global";
+    let html = `
+      <div class="profile-header-card">
+        <div class="ph-row1">
+          <div class="ph-title-group">
+            <span style="font-size:13px;font-weight:600;color:var(--text-sub);">方案名称</span>
+            <input class="input-clean input-title" value="${escapeAttr(prof.name)}" onchange="updateProfileMeta('name', this.value)" />
+            <div class="segmented">
+              <button class="seg-btn ${isExe ? "active" : ""}" onclick="updateProfileMeta('scope_type', 'exe')">仅在指定软件内生效</button>
+              <button class="seg-btn ${!isExe ? "active" : ""}" onclick="updateProfileMeta('scope_type', 'global')">全局所有软件生效</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm" onclick="duplicateCurrentProfile()">复制方案</button>
+            <button class="btn btn-sm btn-danger-soft" onclick="deleteCurrentProfile()">删除方案</button>
+          </div>
+        </div>
+        ${
+          isExe
+            ? `<div class="ph-row2">
+                <span style="font-size:13px;font-weight:600;color:var(--text-sub);">绑定软件程序:</span>
+                <input class="input-clean" style="width:260px;" placeholder="例如 zotero.exe（多个用分号隔开）" value="${escapeAttr(prof.exe_names)}" onchange="updateProfileMeta('exe_names', this.value)" />
+                <button class="btn btn-sm" onclick="openAppPicker()">🔍 从正在运行的软件中选择...</button>
+              </div>`
+            : `<div style="font-size:12.5px;color:var(--text-muted);">当前方案对系统内所有窗口均生效（若与其他特定软件方案按键相同，特定软件方案优先）。</div>`
+        }
+      </div>
+
+      <!-- Zotero 快捷标注工具芯片条 -->
+      <div class="preset-strip">
+        <div class="preset-strip-head">
+          <span style="font-size:13px;font-weight:700;">⚡ Zotero 阅读器标注工具一键添加（点击任意工具即可绑定顺手按键）</span>
+        </div>
+        <div class="preset-chips">
+          ${state.zotero_presets
+            .map(
+              (zp, i) => `
+            <div class="chip" onclick="openRuleModalWithZotero(${i})">
+              <span class="chip-dot" style="background:${zp.color}"></span>
+              <span>${escapeHtml(zp.short)}</span>
+              <span style="color:var(--text-muted);font-size:11.5px;">${zp.target_mods.length ? zp.target_mods.join("+") + "+" : ""}${zp.target_key.toUpperCase()}</span>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </div>
+
+      <div class="rules-header">
+        <span style="font-size:14.5px;font-weight:700;">已配置的快捷键规则 (${prof.rules.length})</span>
+        <button class="btn btn-primary" onclick="openRuleModal(-1)">＋ 新增自定义映射规则</button>
+      </div>
+    `;
+
+    if (!prof.rules.length) {
+      html += `<div class="empty-box">当前方案还没有映射规则，点击上方「＋ 新增自定义映射规则」或直接点击 Zotero 工具标签即可添加。</div>`;
+    } else {
+      html += `<div class="rules-list">`;
+      prof.rules.forEach((r, rIdx) => {
+        let badgeClass = "mode-badge";
+        let badgeTxt = "单按";
+        if (r.trigger_mode === "double") {
+          badgeClass += " double";
+          badgeTxt = `双击 · ${r.interval_ms}毫秒`;
+        } else if (r.trigger_mode === "hold") {
+          badgeClass += " hold";
+          badgeTxt = `长按 · ${r.interval_ms}毫秒`;
+        }
+
+        html += `
+          <div class="rule-card ${r.enabled ? "" : "disabled"}">
+            <div class="toggle ${r.enabled ? "on" : ""}" onclick="toggleRuleEnabled(${rIdx}, event)"></div>
+            <div class="rule-flow" onclick="openRuleModal(${rIdx})">
+              <span class="${badgeClass}">${badgeTxt}</span>
+              <div class="keycap-group">${renderKeycapsHtml(r.source_mods, r.source_key)}</div>
+              <span class="flow-arrow">➜</span>
+              <div class="keycap-group">${renderKeycapsHtml(r.target_mods, r.target_key)}</div>
+              <span class="rule-title-tag">${escapeHtml(r.name || "快捷键映射")}</span>
+            </div>
+            <div class="rule-actions">
+              <button class="btn btn-icon btn-sm" title="编辑" onclick="openRuleModal(${rIdx})">✏️</button>
+              <button class="btn btn-icon btn-sm" title="上移" onclick="moveRule(${rIdx}, -1)">↑</button>
+              <button class="btn btn-icon btn-sm" title="下移" onclick="moveRule(${rIdx}, 1)">↓</button>
+              <button class="btn btn-icon btn-sm btn-danger-soft" title="删除" onclick="deleteRule(${rIdx})">✕</button>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+    }
+
+    ws.innerHTML = html;
+  }
+
+  // ==================== 方案与规则增删改 ====================
+  function persistConfig(toastMsg = "") {
+    backend.saveConfigJson(JSON.stringify(state.config), (resStr) => {
+      const res = JSON.parse(resStr);
+      state.script_preview = res.script_preview;
+      if (toastMsg) showToast(toastMsg, "ok");
+    });
+  }
+
+  function toggleProfileEnabled(idx, ev) {
+    ev.stopPropagation();
+    state.config.profiles[idx].enabled = !state.config.profiles[idx].enabled;
+    renderAll();
+    persistConfig();
+  }
+
+  function updateProfileMeta(field, val) {
+    const prof = state.config.profiles[selectedProfileIdx];
+    if (!prof) return;
+    prof[field] = val;
+    renderAll();
+    persistConfig();
+  }
+
+  function createNewProfile() {
+    state.config.profiles.push({
+      id: Math.random().toString(36).slice(2, 10),
+      name: "新软件快捷键方案",
+      enabled: true,
+      scope_type: "exe",
+      exe_names: "",
+      rules: [],
+    });
+    selectedProfileIdx = state.config.profiles.length - 1;
+    renderAll();
+    persistConfig("已新建软件方案");
+  }
+
+  function duplicateCurrentProfile() {
+    const prof = state.config.profiles[selectedProfileIdx];
+    if (!prof) return;
+    const copy = JSON.parse(JSON.stringify(prof));
+    copy.id = Math.random().toString(36).slice(2, 10);
+    copy.name = prof.name + " (副本)";
+    state.config.profiles.push(copy);
+    selectedProfileIdx = state.config.profiles.length - 1;
+    renderAll();
+    persistConfig("已复制当前方案");
+  }
+
+  function deleteCurrentProfile() {
+    const prof = state.config.profiles[selectedProfileIdx];
+    if (!prof) return;
+    askConfirm("删除方案确认", `确定要删除方案「${prof.name}」及其包含的全部映射规则吗？`, (ok) => {
+      if (!ok) return;
+      state.config.profiles.splice(selectedProfileIdx, 1);
+      selectedProfileIdx = Math.max(0, selectedProfileIdx - 1);
+      renderAll();
+      persistConfig("方案已删除");
+    });
+  }
+
+  function toggleRuleEnabled(rIdx, ev) {
+    ev.stopPropagation();
+    const prof = state.config.profiles[selectedProfileIdx];
+    prof.rules[rIdx].enabled = !prof.rules[rIdx].enabled;
+    renderAll();
+    persistConfig();
+  }
+
+  function moveRule(rIdx, delta) {
+    const prof = state.config.profiles[selectedProfileIdx];
+    const target = rIdx + delta;
+    if (target < 0 || target >= prof.rules.length) return;
+    const tmp = prof.rules[rIdx];
+    prof.rules[rIdx] = prof.rules[target];
+    prof.rules[target] = tmp;
+    renderAll();
+    persistConfig();
+  }
+
+  function deleteRule(rIdx) {
+    const prof = state.config.profiles[selectedProfileIdx];
+    prof.rules.splice(rIdx, 1);
+    renderAll();
+    persistConfig("已删除规则");
+  }
+
+  // ==================== 规则编辑弹窗与按键/鼠标录制 ====================
+  function populateSelectOptions() {
+    const fill = (selId, isSource) => {
+      const sel = document.getElementById(selId);
+      sel.innerHTML = `<option value="">-- 选择按键或点击上方录制 --</option>`;
+      state.key_groups.forEach((grp) => {
+        const og = document.createElement("optgroup");
+        og.label = grp.title;
+        grp.items.forEach(([k, label]) => {
+          if (!isSource && (k === "NumpadDotOrDel" || k === "Numpad0OrIns")) return;
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = label;
+          og.appendChild(opt);
+        });
+        sel.appendChild(og);
+      });
+    };
+    fill("srcKeySelect", true);
+    fill("tgtKeySelect", false);
+
+    const pSel = document.getElementById("presetSelect");
+    pSel.innerHTML = `<option value="-1">⚡ 一键填入常用 / Zotero 动作...</option>`;
+    state.common_presets.forEach((p, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = p.label;
+      pSel.appendChild(opt);
+    });
+  }
+
+  function openRuleModal(rIdx) {
+    const prof = state.config.profiles[selectedProfileIdx];
+    if (!prof) return;
+    editingRuleIdx = rIdx;
+    if (rIdx >= 0) {
+      draftRule = JSON.parse(JSON.stringify(prof.rules[rIdx]));
+      document.getElementById("ruleModalTitle").textContent = "编辑快捷键映射规则";
+    } else {
+      draftRule = {
+        id: Math.random().toString(36).slice(2, 10),
+        enabled: true,
+        name: "",
+        source_mods: [],
+        source_key: "",
+        trigger_mode: "single",
+        interval_ms: 230,
+        suppress_original: true,
+        target_type: "shortcut",
+        target_mods: [],
+        target_key: "",
+        raw_send: "",
+      };
+      document.getElementById("ruleModalTitle").textContent = "新增快捷键映射规则";
+    }
+    document.getElementById("presetSelect").value = "-1";
+    stopCapture();
+    syncDraftToModal();
+    document.getElementById("ruleModalMask").classList.add("show");
+  }
+
+  function openRuleModalWithZotero(zIdx) {
+    const zp = state.zotero_presets[zIdx];
+    editingRuleIdx = -1;
+    draftRule = {
+      id: Math.random().toString(36).slice(2, 10),
+      enabled: true,
+      name: zp.short,
+      source_mods: [],
+      source_key: "",
+      trigger_mode: "single",
+      interval_ms: 230,
+      suppress_original: true,
+      target_type: "shortcut",
+      target_mods: [...zp.target_mods],
+      target_key: zp.target_key,
+      raw_send: "",
+    };
+    document.getElementById("ruleModalTitle").textContent = `为「${zp.short}」绑定触发按键`;
+    document.getElementById("presetSelect").value = "-1";
+    stopCapture();
+    syncDraftToModal();
+    document.getElementById("ruleModalMask").classList.add("show");
+  }
+
+  function closeRuleModal() {
+    stopCapture();
+    document.getElementById("ruleModalMask").classList.remove("show");
+  }
+
+  function syncDraftToModal() {
+    document.getElementById("srcCaptureDisplay").innerHTML = renderKeycapsHtml(draftRule.source_mods, draftRule.source_key);
+    document.getElementById("tgtCaptureDisplay").innerHTML = renderKeycapsHtml(draftRule.target_mods, draftRule.target_key);
+    document.getElementById("srcKeySelect").value = draftRule.source_key || "";
+    document.getElementById("tgtKeySelect").value = draftRule.target_key || "";
+    document.getElementById("intervalInput").value = draftRule.interval_ms || 230;
+    document.getElementById("ruleNameInput").value = draftRule.name || "";
+    document.getElementById("swSuppress").classList.toggle("on", !!draftRule.suppress_original);
+
+    renderModPills("srcModPills", draftRule.source_mods, "source");
+    renderModPills("tgtModPills", draftRule.target_mods, "target");
+    updateTriggerModeUi(draftRule.trigger_mode);
+  }
+
+  function renderModPills(containerId, activeMods, which) {
+    const box = document.getElementById(containerId);
+    box.innerHTML = "";
+    ALL_MODS.forEach((m) => {
+      const span = document.createElement("span");
+      span.className = "mod-pill" + (activeMods.includes(m) ? " selected" : "");
+      span.textContent = m;
+      span.onclick = () => {
+        const arr = which === "source" ? draftRule.source_mods : draftRule.target_mods;
+        const idx = arr.indexOf(m);
+        if (idx >= 0) arr.splice(idx, 1);
+        else arr.push(m);
+        syncDraftToModal();
+      };
+      box.appendChild(span);
+    });
+  }
+
+  function onManualSelectChanged(which) {
+    if (which === "source") {
+      draftRule.source_key = document.getElementById("srcKeySelect").value;
+    } else {
+      draftRule.target_key = document.getElementById("tgtKeySelect").value;
+    }
+    syncDraftToModal();
+  }
+
+  function quickSetSource(key, mode) {
+    draftRule.source_mods = [];
+    draftRule.source_key = key;
+    draftRule.trigger_mode = mode;
+    if (key === "RButton" && mode === "double") {
+      draftRule.suppress_original = true;
+      draftRule.interval_ms = 230;
+    }
+    syncDraftToModal();
+  }
+
+  function setTriggerMode(mode) {
+    draftRule.trigger_mode = mode;
+    draftRule.interval_ms = parseInt(document.getElementById("intervalInput").value) || 230;
+    updateTriggerModeUi(mode);
+  }
+
+  function updateTriggerModeUi(mode) {
+    document.querySelectorAll("#trigModeSeg .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === mode);
+    });
+    const isExtra = mode === "double" || mode === "hold";
+    document.getElementById("intervalBox").style.display = isExtra ? "flex" : "none";
+    document.getElementById("suppressBox").style.display = isExtra ? "flex" : "none";
+    document.getElementById("intervalLabel").textContent = mode === "hold" ? "长按时长:" : "双击间隔:";
+  }
+
+  function toggleSuppressSwitch() {
+    draftRule.suppress_original = !draftRule.suppress_original;
+    document.getElementById("swSuppress").classList.toggle("on", draftRule.suppress_original);
+  }
+
+  function applyPresetFromDropdown() {
+    const idx = parseInt(document.getElementById("presetSelect").value);
+    if (isNaN(idx) || idx < 0) return;
+    const p = state.common_presets[idx];
+    draftRule.target_mods = [...p.target_mods];
+    draftRule.target_key = p.target_key;
+    if (!document.getElementById("ruleNameInput").value.trim()) {
+      draftRule.name = p.comment;
+    } else {
+      draftRule.name = document.getElementById("ruleNameInput").value;
+    }
+    syncDraftToModal();
+  }
+
+  // 硬件级录制控制
+  function startCapture(which, ev) {
+    if (ev && ev.button !== undefined && ev.button !== 0 && activeCaptureTarget === which) {
+      return;
+    }
+    stopCapture();
+    activeCaptureTarget = which;
+    const zone = document.getElementById(which === "source" ? "srcCaptureZone" : "tgtCaptureZone");
+    const hint = document.getElementById(which === "source" ? "srcCaptureHint" : "tgtCaptureHint");
+    zone.classList.add("recording");
+    hint.textContent = "🔴 正在录制中：请按键盘按键，或在此红框内点击鼠标右键 / 中键 / 侧键 / 滚轮（左键单击退出录制）";
+    zone.focus();
+  }
+
+  function stopCapture() {
+    activeCaptureTarget = null;
+    ["src", "tgt"].forEach((p) => {
+      const z = document.getElementById(p + "CaptureZone");
+      const h = document.getElementById(p + "CaptureHint");
+      if (z) z.classList.remove("recording");
+      if (h) {
+        h.textContent =
+          p === "src"
+            ? "🎙️ 点击此处开始录制键盘按键，或在此框内点击鼠标右键 / 中键 / 侧键 / 滚轮"
+            : "🎙️ 点击此处按下目标组合键（例如 Alt + 5），或在下方手动勾选";
+      }
+    });
+  }
+
+  function extractEventMods(e) {
+    const mods = [];
+    if (e.ctrlKey) mods.push("Ctrl");
+    if (e.altKey) mods.push("Alt");
+    if (e.shiftKey) mods.push("Shift");
+    if (e.metaKey) mods.push("Win");
+    return mods;
+  }
+
+  function finishCapture(mods, key) {
+    if (!activeCaptureTarget || !key) return;
+    draftRule.name = document.getElementById("ruleNameInput").value;
+    draftRule.interval_ms = parseInt(document.getElementById("intervalInput").value) || 230;
+    if (activeCaptureTarget === "source") {
+      draftRule.source_mods = mods;
+      draftRule.source_key = key;
+    } else {
+      draftRule.target_mods = mods;
+      draftRule.target_key = key;
+    }
+    stopCapture();
+    syncDraftToModal();
+  }
+
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (!activeCaptureTarget) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const ignoreCodes = [
+        "ControlLeft", "ControlRight", "ShiftLeft", "ShiftRight",
+        "AltLeft", "AltRight", "MetaLeft", "MetaRight"
+      ];
+      if (ignoreCodes.includes(e.code)) return;
+      const mapped = CODE_TO_AHK[e.code];
+      if (mapped) {
+        const k = activeCaptureTarget === "source" ? mapped.src : mapped.tgt;
+        finishCapture(extractEventMods(e), k);
+      }
+    },
+    true
+  );
+
+  ["srcCaptureZone", "tgtCaptureZone"].forEach((zoneId) => {
+    const el = document.getElementById(zoneId);
+    el.addEventListener("mousedown", (e) => {
+      const which = zoneId.startsWith("src") ? "source" : "target";
+      if (activeCaptureTarget !== which) return;
+      const btnMap = { 1: "MButton", 2: "RButton", 3: "XButton1", 4: "XButton2" };
+      if (btnMap[e.button]) {
+        e.preventDefault();
+        e.stopPropagation();
+        finishCapture(extractEventMods(e), btnMap[e.button]);
+      } else if (e.button === 0) {
+        // 已在录制态时左键点击退出录制
+        e.stopPropagation();
+        stopCapture();
+      }
+    });
+
+    el.addEventListener("wheel", (e) => {
+      const which = zoneId.startsWith("src") ? "source" : "target";
+      if (activeCaptureTarget !== which) return;
+      e.preventDefault();
+      e.stopPropagation();
+      let k = "WheelDown";
+      if (e.deltaY < 0) k = "WheelUp";
+      else if (e.deltaX > 0) k = "WheelRight";
+      else if (e.deltaX < 0) k = "WheelLeft";
+      finishCapture(extractEventMods(e), k);
+    });
+  });
+
+  function saveRuleFromModal() {
+    draftRule.interval_ms = parseInt(document.getElementById("intervalInput").value) || 230;
+    draftRule.name = document.getElementById("ruleNameInput").value.trim();
+
+    if (!draftRule.source_key) {
+      showToast("请先在第一步录制或选择触发按键", "err");
+      return;
+    }
+    if (!draftRule.target_key) {
+      showToast("请先在第二步录制或选择目标快捷键", "err");
+      return;
+    }
+
+    const doCommit = () => {
+      if (!draftRule.name) {
+        const sCap = state.keycaps[draftRule.source_key] || draftRule.source_key;
+        const tCap = [...draftRule.target_mods, state.keycaps[draftRule.target_key] || draftRule.target_key].join("+");
+        draftRule.name = `${sCap} ➜ ${tCap}`;
+      }
+      const prof = state.config.profiles[selectedProfileIdx];
+      if (editingRuleIdx >= 0) {
+        prof.rules[editingRuleIdx] = draftRule;
+      } else {
+        prof.rules.push(draftRule);
+      }
+      closeRuleModal();
+      renderAll();
+      persistConfig("规则已保存，点击右上角「立即应用生效」即可激活");
+    };
+
+    if (draftRule.source_key === "LButton" && draftRule.source_mods.length === 0 && draftRule.trigger_mode === "single") {
+      askConfirm(
+        "鼠标左键安全提示",
+        "你将「单击鼠标左键」直接重映射为了其他按键，这会导致该软件内无法正常左键点击（建议改用双击鼠标右键、中键或侧键）。确定仍要保存吗？",
+        (ok) => { if (ok) doCommit(); }
+      );
+      return;
+    }
+    doCommit();
+  }
+
+  // ==================== 顶栏与侧栏控制调用 ====================
+  function applyMapping() {
+    backend.saveAndApply(JSON.stringify(state.config), (resStr) => {
+      const res = JSON.parse(resStr);
+      state.script_preview = res.script_preview;
+      state.running = res.ok;
+      renderStatusBanner();
+      if (res.warnings && res.warnings.length) {
+        showToast(res.warnings[0], "err");
+      } else if (res.ok) {
+        showToast("已保存并启动快捷键映射！现在即可切到目标软件使用", "ok");
+      } else {
+        showToast(res.message || "启动失败", "err");
+      }
+    });
+  }
+
+  function stopMapping() {
+    backend.stopMapping((resStr) => {
+      const res = JSON.parse(resStr);
+      state.running = false;
+      renderStatusBanner();
+      showToast(res.message, "ok");
+    });
+  }
+
+  function toggleSuspendHotkey() {
+    state.config.emergency_suspend_hotkey = !state.config.emergency_suspend_hotkey;
+    renderStatusBanner();
+    persistConfig(state.config.emergency_suspend_hotkey ? "已开启紧急暂停热键 Ctrl+Alt+F12" : "已关闭紧急暂停热键");
+  }
+
+  function toggleAutostart() {
+    const next = !state.autostart;
+    backend.setAutostart(next, (resStr) => {
+      const res = JSON.parse(resStr);
+      if (res.ok) {
+        state.autostart = next;
+        renderStatusBanner();
+        showToast(res.message, "ok");
+      } else {
+        showToast(res.message, "err");
+      }
+    });
+  }
+
+  function openScriptFolder() {
+    backend.openScriptDir();
+  }
+
+  // ==================== 运行中软件选择器 ====================
+  function openAppPicker() {
+    document.getElementById("appSearchInput").value = "";
+    document.getElementById("appModalMask").classList.add("show");
+    backend.listRunningApps((jsonStr) => {
+      runningApps = JSON.parse(jsonStr);
+      renderAppList();
+    });
+  }
+
+  function closeAppModal() {
+    document.getElementById("appModalMask").classList.remove("show");
+  }
+
+  function renderAppList() {
+    const kw = document.getElementById("appSearchInput").value.trim().toLowerCase();
+    const box = document.getElementById("appListBox");
+    const filtered = runningApps.filter(([exe, title]) => !kw || exe.toLowerCase().includes(kw) || title.toLowerCase().includes(kw));
+    if (!filtered.length) {
+      box.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-muted);">未找到匹配的运行中程序，可点击右上角浏览本地程序</div>`;
+      return;
+    }
+    box.innerHTML = filtered
+      .map(
+        ([exe, title]) => `
+      <div class="app-item" onclick="selectAppExe('${escapeAttr(exe)}')">
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:700;font-size:13.5px;">${escapeHtml(exe)}</div>
+          <div style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(title)}</div>
+        </div>
+        <span class="btn btn-sm">选择</span>
+      </div>`
+      )
+      .join("");
+  }
+
+  function selectAppExe(exe) {
+    closeAppModal();
+    updateProfileMeta("exe_names", exe);
+    showToast(`已绑定目标程序：${exe}`, "ok");
+  }
+
+  function browseLocalExe() {
+    backend.browseExeFile((exeName) => {
+      if (exeName) {
+        selectAppExe(exeName);
+      }
+    });
+  }
+
+  // ==================== 脚本代码查看与导出 ====================
+  function showCodeModal() {
+    const scriptPath = (state.config.script_dir || "") + "\\" + (state.config.active_script_name || "ActiveRemap.ahk");
+    document.getElementById("codeModalTitle").textContent = `自动生成的 AutoHotkey 脚本 (${scriptPath})`;
+    backend.getScriptPreview(JSON.stringify(state.config), (code) => {
+      document.getElementById("codePreviewBox").textContent = code;
+      document.getElementById("codeModalMask").classList.add("show");
+    });
+  }
+
+  function closeCodeModal() {
+    document.getElementById("codeModalMask").classList.remove("show");
+  }
+
+  function copyScriptCode() {
+    const code = document.getElementById("codePreviewBox").textContent;
+    backend.copyToClipboard(code);
+    showToast("脚本代码已复制到剪贴板", "ok");
+  }
+
+  function exportCurrentProfile() {
+    backend.exportProfile(selectedProfileIdx, (resStr) => {
+      const res = JSON.parse(resStr);
+      if (res.ok) showToast(res.message, "ok");
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeAttr(s) {
+    return escapeHtml(s).replace(/'/g, "&#39;");
+  }
+</script>
+</body>
+</html>
